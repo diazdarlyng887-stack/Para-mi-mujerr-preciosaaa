@@ -1,0 +1,2475 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión Corazón: Caza de Amor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4c0-1 1-2 3-2s3 1 3 2c0 1-3 7-3 7s-3-6-3-7zm7 0c0-1 1-2 3-2s3 1 3 2c0 1-3 7-3 7s-3-6-3-7z' fill='%23ff4f87'/%3E%3Cpath d='M4 3h1v1H4V3zm7 0h1v1h-1V3zm-3 7h1v1H8v-1z' fill='%23ff8f5a'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #ffd8e6;
+      --bg-bottom: #ffeecf;
+      --card: rgba(255, 255, 255, 0.74);
+      --text: #3d1d2d;
+      --accent: #ff4f87;
+      --accent-2: #ff8f5a;
+      --accent-3: #e91e63;
+      --accent-4: #f06292;
+      --good: #1f9d6b;
+      --shadow: 0 14px 32px rgba(120, 40, 70, 0.22);
+      --glow: 0 0 20px rgba(255, 79, 135, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Baloo 2", cursive;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, #fff4f9 0%, transparent 42%),
+                  radial-gradient(circle at 80% 10%, #fff5d8 0%, transparent 38%),
+                  radial-gradient(circle at 50% 80%, rgba(255, 182, 193, 0.2) 0%, transparent 50%),
+                  linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      opacity: 0.35;
+      animation: rise linear infinite;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(110vh) translateX(0) rotate(0deg);
+      }
+      to {
+        transform: translateY(-20vh) translateX(30px) rotate(24deg);
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(920px, 100%);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 26px;
+      box-shadow: var(--shadow), var(--glow);
+      padding: clamp(1rem, 2vw, 1.5rem);
+      animation: appFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes appFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    .title {
+      margin: 0;
+      text-align: center;
+      font-family: "Pacifico", cursive;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      background: linear-gradient(45deg, #c73267, #ff6fa2, #ff8f5a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.65);
+      animation: title-pop 900ms ease both, titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      0% { filter: drop-shadow(0 0 10px rgba(255, 79, 135, 0.3)); }
+      100% { filter: drop-shadow(0 0 20px rgba(255, 143, 90, 0.5)); }
+    }
+
+    @keyframes title-pop {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .subtitle {
+      margin: 0.25rem auto 0.9rem;
+      text-align: center;
+      max-width: 70ch;
+      font-size: clamp(1rem, 2.6vw, 1.2rem);
+    }
+
+    .hud {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .pill {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 245, 0.9));
+      border: 2px solid #ffd1e2;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      min-width: 130px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(255, 79, 135, 0.15);
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 79, 135, 0.25);
+    }
+
+    .pill strong {
+      color: #bf2f62;
+    }
+
+    .board {
+      position: relative;
+      height: min(58vh, 460px);
+      min-height: 320px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px dashed rgba(191, 47, 98, 0.35);
+      background:
+        radial-gradient(circle at 15% 30%, rgba(255, 255, 255, 0.7), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.55), transparent 26%),
+        linear-gradient(180deg, #ffe8f2, #ffe9d6);
+    }
+
+    .heart {
+      position: absolute;
+      width: 50px;
+      aspect-ratio: 1;
+      border: 0;
+      cursor: pointer;
+      background: transparent;
+      font-size: 2.1rem;
+      line-height: 1;
+      opacity: 0;
+      transform: translate(-50%, -44%) scale(0.45);
+      transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 280ms ease;
+      filter: drop-shadow(0 6px 7px rgba(191, 47, 98, 0.22));
+      animation: pulse 900ms ease-in-out infinite alternate, heartFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes heartFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-5px); }
+    }
+
+    .heart.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .heart.vanish {
+      opacity: 0;
+      transform: translate(-50%, -58%) scale(0.6);
+      pointer-events: none;
+    }
+
+    .heart:hover:not(.vanish) {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+
+    @keyframes pulse {
+      from { filter: drop-shadow(0 2px 4px rgba(191, 47, 98, 0.16)); }
+      to { filter: drop-shadow(0 8px 9px rgba(191, 47, 98, 0.28)); }
+    }
+
+    .message {
+      margin: 0.9rem auto 0;
+      width: fit-content;
+      padding: 0.55rem 0.85rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 245, 0.95));
+      border: 2px solid #ffd1e2;
+      border-radius: 14px;
+      font-weight: 600;
+      transition: transform 240ms ease, opacity 240ms ease;
+      opacity: 0.2;
+      transform: translateY(6px);
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 4px 12px rgba(255, 79, 135, 0.1);
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    button.control {
+      border: none;
+      border-radius: 999px;
+      padding: 0.62rem 1.25rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      box-shadow: 0 8px 18px rgba(60, 24, 40, 0.18);
+    }
+
+    .start-btn {
+      background: linear-gradient(120deg, var(--accent), #ff6fa2, var(--accent-2));
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .start-btn:hover::before {
+      left: 100%;
+    }
+
+    .restart-btn {
+      background: linear-gradient(120deg, var(--accent-2), #ffb55a, var(--accent-3));
+      color: #fff;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .restart-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .restart-btn:hover::before {
+      left: 100%;
+    }
+
+    button.control:hover {
+      transform: translateY(-2px);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(255, 244, 249, 0.58);
+      text-align: center;
+      transition: opacity 320ms ease;
+      backdrop-filter: blur(0px);
+    }
+
+    .overlay.cinematic {
+      background: rgba(255, 244, 249, 0.85);
+      backdrop-filter: blur(8px);
+      transition: all 1s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 135, 174, 0.4);
+      border-radius: 18px;
+      padding: 1rem;
+      box-shadow: 0 8px 18px rgba(120, 40, 70, 0.12);
+      max-width: 460px;
+      transform: scale(0.8) translateY(20px);
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .overlay.cinematic .overlay-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 245, 0.95));
+      border: 3px solid rgba(255, 79, 135, 0.3);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(255, 79, 135, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5);
+      max-width: 500px;
+      transform: scale(1) translateY(0px);
+      opacity: 1;
+    }
+
+    .victory-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .victory-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+      100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    }
+
+    .victory-title {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, #ff4f87, #ff6fa2, #ff8f5a, #e91e63);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: titleGlow 2s ease-in-out infinite alternate;
+      position: relative;
+      z-index: 1;
+    }
+
+    .victory-message {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      color: #3d1d2d;
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+
+    .victory-signature {
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #bf2f62;
+      margin-top: 1.5rem;
+      opacity: 0;
+      animation: fadeInUp 1s ease 1.5s forwards;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fine-confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: #ff4f87;
+      opacity: 0.8;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+      }
+    }
+
+    .overlay h2 {
+      margin: 0;
+      color: #bf2f62;
+      font-size: clamp(1.35rem, 3.6vw, 2rem);
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+    }
+
+    .overlay p {
+      margin: 0.55rem 0 0;
+      font-size: 1.07rem;
+      line-height: 1.3;
+    }
+
+    .success {
+      color: var(--good);
+      font-weight: 700;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      opacity: 0.82;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @media (max-width: 700px) {
+      .board {
+        min-height: 360px;
+        height: 62vh;
+      }
+
+      .pill {
+        min-width: 110px;
+      }
+    }
+
+    .game-setup {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .setup-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 240, 245, 0.95));
+      border: 2px solid #ffd1e2;
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(255, 79, 135, 0.15);
+      max-width: 400px;
+      margin: 0 auto;
+      animation: setup-pop 900ms ease both;
+    }
+
+    @keyframes setup-pop {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .setup-card h3 {
+      margin: 0 0 1.5rem;
+      color: #bf2f62;
+      font-family: "Pacifico", cursive;
+      font-size: 1.5rem;
+    }
+
+    .setup-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.15), rgba(255, 143, 90, 0.1));
+      border: 2px solid rgba(255, 79, 135, 0.3);
+      border-radius: 16px;
+      margin: 0 0 1.5rem;
+      font-family: "Pacifico", cursive;
+      font-size: 1.6rem;
+      color: #bf2f62;
+      text-align: center;
+      transition: all 300ms ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .setup-title::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.8s;
+    }
+
+    .setup-title:hover::before {
+      left: 100%;
+    }
+
+    .setup-title:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 79, 135, 0.25);
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.2), rgba(255, 143, 90, 0.15));
+    }
+
+    .title-icon {
+      font-size: 1.8rem;
+      animation: titleIconFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes titleIconFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 2px solid #ffd1e2;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.8);
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 79, 135, 0.1);
+    }
+
+    .player-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.8rem;
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.1), rgba(255, 143, 90, 0.05));
+      border: 2px solid rgba(255, 79, 135, 0.2);
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 1.05rem;
+      font-weight: 400;
+      transition: all 200ms ease;
+    }
+
+    .player-label:hover {
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.15), rgba(255, 143, 90, 0.1));
+      border-color: rgba(255, 79, 135, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .label-icon {
+      font-size: 1.2rem;
+      animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .mode-selection {
+      margin-bottom: 2rem;
+    }
+
+    .mode-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+      font-family: "Pacifico", cursive;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--text);
+      padding: 0.5rem 0.8rem;
+      background: linear-gradient(135deg, rgba(255, 143, 90, 0.1), rgba(233, 30, 99, 0.05));
+      border: 2px solid rgba(255, 143, 90, 0.2);
+      border-radius: 12px;
+      transition: all 200ms ease;
+    }
+
+    .mode-label:hover {
+      background: linear-gradient(135deg, rgba(255, 143, 90, 0.15), rgba(233, 30, 99, 0.1));
+      border-color: rgba(255, 143, 90, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 2px solid #ffd1e2;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 1.1rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.6s;
+    }
+
+    .mode-btn:hover::before {
+      left: 100%;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 240, 245, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 79, 135, 0.2);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(120deg, var(--accent), #ff6fa2);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(255, 79, 135, 0.3);
+    }
+
+    .btn-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    .start-setup-btn {
+      background: linear-gradient(120deg, var(--accent), #ff6fa2, var(--accent-2));
+      color: white;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-setup-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .start-setup-btn:hover::before {
+      left: 100%;
+    }
+
+    .next-turn-btn {
+      background: linear-gradient(120deg, var(--accent-3), #ff6fa2, var(--accent-4));
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .next-turn-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .next-turn-btn:hover::before {
+      left: 100%;
+    }
+
+    .ranking-section {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 240, 245, 0.9));
+      border: 2px solid #ffd1e2;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(255, 79, 135, 0.15);
+    }
+
+    .ranking-section h3 {
+      margin: 0 0 1rem;
+      text-align: center;
+      color: #bf2f62;
+      font-family: "Pacifico", cursive;
+      font-size: 1.3rem;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .ranking-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 209, 226, 0.5);
+    }
+
+    .ranking-item:first-child {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 193, 7, 0.1));
+      border-color: gold;
+    }
+
+    .ranking-position {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
+
+    .ranking-name {
+      flex: 1;
+      margin: 0 1rem;
+      font-weight: 600;
+    }
+
+    .ranking-score {
+      font-weight: 700;
+      color: #bf2f62;
+    }
+
+    .history-btn {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid rgba(255, 143, 90, 0.3);
+      background: linear-gradient(135deg, rgba(255, 143, 90, 0.1), rgba(233, 30, 99, 0.05));
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .history-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .history-btn:hover::before {
+      left: 100%;
+    }
+
+    .history-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 143, 90, 0.2), rgba(233, 30, 99, 0.1));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 143, 90, 0.2);
+    }
+
+    .history-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .history-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .history-content {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 240, 245, 0.98));
+      border: 3px solid rgba(255, 79, 135, 0.3);
+      border-radius: 24px;
+      padding: 0;
+      box-shadow: 0 20px 60px rgba(255, 79, 135, 0.3);
+      max-width: 800px;
+      width: 100%;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 1;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid rgba(255, 79, 135, 0.2);
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.1), rgba(255, 143, 90, 0.05));
+      border-radius: 21px 21px 0 0;
+    }
+
+    .history-title {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-family: "Pacifico", cursive;
+      font-size: 1.5rem;
+      color: #bf2f62;
+      margin: 0;
+    }
+
+    .close-history-btn {
+      width: 40px;
+      height: 40px;
+      border: 2px solid rgba(255, 79, 135, 0.3);
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      font-size: 1.2rem;
+      color: #bf2f62;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-history-btn:hover {
+      background: rgba(255, 79, 135, 0.1);
+      transform: scale(1.1);
+    }
+
+    .history-table-container {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .history-table th {
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.15), rgba(255, 143, 90, 0.1));
+      color: #bf2f62;
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      padding: 0.8rem;
+      text-align: left;
+      border: 1px solid rgba(255, 79, 135, 0.2);
+    }
+
+    .history-table td {
+      padding: 0.8rem;
+      border: 1px solid rgba(255, 209, 226, 0.3);
+      color: var(--text);
+    }
+
+    .history-table tr:nth-child(even) {
+      background: rgba(255, 240, 245, 0.3);
+    }
+
+    .history-table tr:hover {
+      background: rgba(255, 79, 135, 0.1);
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text);
+    }
+
+    .history-empty p {
+      margin: 0.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .history-empty .small {
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    .history-actions {
+      padding: 1.5rem 2rem;
+      border-top: 2px solid rgba(255, 79, 135, 0.2);
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.05), rgba(255, 143, 90, 0.02));
+      border-radius: 0 0 21px 21px;
+    }
+
+    .clear-history-btn {
+      padding: 0.8rem 1.5rem;
+      border: 2px solid rgba(233, 30, 99, 0.3);
+      background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(244, 67, 54, 0.05));
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 1rem;
+      font-weight: 400;
+      color: #e91e63;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 auto;
+    }
+
+    .clear-history-btn:hover {
+      background: linear-gradient(135deg, rgba(233, 30, 99, 0.2), rgba(244, 67, 54, 0.1));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.2);
+    }
+
+    .back-home-btn {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      padding: 0.6rem 1rem;
+      border: 2px solid rgba(255, 79, 135, 0.3);
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.1), rgba(255, 143, 90, 0.05));
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #ff4f87;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 100;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-20px);
+      transition: all 300ms ease;
+    }
+
+    .back-home-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .back-home-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s;
+    }
+
+    .back-home-btn:hover::before {
+      left: 100%;
+    }
+
+    .back-home-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.2), rgba(255, 143, 90, 0.1));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 79, 135, 0.2);
+    }
+
+    .back-home-btn .btn-icon {
+      font-size: 1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+      }
+
+      .app {
+        padding: 1rem;
+        max-width: 100%;
+      }
+
+      .title {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .back-home-btn {
+        top: 0.5rem;
+        left: 0.5rem;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .setup-card {
+        padding: 1.5rem;
+        max-width: 100%;
+      }
+
+      .setup-title {
+        font-size: 1.4rem;
+        padding: 0.8rem;
+      }
+
+      .player-label, .mode-label {
+        font-size: 0.95rem;
+        padding: 0.4rem 0.6rem;
+      }
+
+      .label-icon {
+        font-size: 1rem;
+      }
+
+      .mode-btn {
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+      }
+
+      .start-setup-btn {
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+      }
+
+      .game-board {
+        height: 300px;
+        margin-bottom: 1rem;
+      }
+
+      .heart {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+
+      .hud {
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .pill {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .control {
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+      }
+
+      .next-turn-btn {
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+      }
+
+      .overlay-card {
+        padding: 1.5rem;
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+      }
+
+      .overlay h2 {
+        font-size: 1.5rem;
+      }
+
+      .victory-title {
+        font-size: 1.6rem;
+      }
+
+      .victory-message {
+        font-size: 1rem;
+      }
+
+      .victory-signature {
+        font-size: 1rem;
+      }
+
+      .ranking-section {
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+
+      .history-btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .history-content {
+        max-width: 95vw;
+        max-height: 85vh;
+      }
+
+      .history-header {
+        padding: 1.5rem 1rem;
+      }
+
+      .history-title {
+        font-size: 1.3rem;
+      }
+
+      .history-table-container {
+        padding: 1rem;
+      }
+
+      .history-table {
+        font-size: 0.85rem;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 0.5rem;
+      }
+
+      .confirm-content {
+        max-width: 90vw;
+      }
+
+      .confirm-header {
+        padding: 1.5rem 1rem;
+      }
+
+      .confirm-title {
+        font-size: 1.4rem;
+      }
+
+      .confirm-body {
+        padding: 1.5rem 1rem;
+      }
+
+      .confirm-icon {
+        font-size: 2.5rem;
+      }
+
+      .confirm-message {
+        font-size: 1rem;
+      }
+
+      .confirm-actions {
+        padding: 1rem;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .confirm-cancel-btn,
+      .confirm-delete-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .title {
+        font-size: 1.8rem;
+      }
+
+      .setup-card {
+        padding: 1rem;
+      }
+
+      .setup-title {
+        font-size: 1.2rem;
+      }
+
+      .game-board {
+        height: 250px;
+      }
+
+      .heart {
+        width: 35px;
+        height: 35px;
+        font-size: 1.3rem;
+      }
+
+      .mode-buttons {
+        flex-direction: column;
+      }
+
+      .mode-btn {
+        width: 100%;
+      }
+
+      .overlay-card {
+        padding: 1rem;
+      }
+
+      .history-table {
+        font-size: 0.8rem;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 0.3rem;
+        font-size: 0.75rem;
+      }
+
+      .confirm-actions {
+        padding: 0.8rem;
+      }
+
+      /* Tulipanes responsive en móviles */
+      .tulip-sticker {
+        font-size: 1.5rem;
+      }
+
+      .tulip-top-left {
+        top: 1rem;
+        left: 1rem;
+      }
+
+      .tulip-top-right {
+        top: 1rem;
+        right: 1rem;
+      }
+
+      .tulip-bottom-left {
+        bottom: 1rem;
+        left: 1rem;
+      }
+
+      .tulip-bottom-right {
+        bottom: 1rem;
+        right: 1rem;
+      }
+
+      .tulip-float-1 {
+        font-size: 1.2rem;
+        opacity: 0.4;
+      }
+
+      .tulip-float-2 {
+        font-size: 1.4rem;
+        opacity: 0.5;
+      }
+
+      .tulip-float-3 {
+        font-size: 1.3rem;
+        opacity: 0.4;
+      }
+    }
+
+    .confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .confirm-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    .confirm-content {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 240, 245, 0.98));
+      border: 3px solid rgba(255, 79, 135, 0.4);
+      border-radius: 24px;
+      padding: 0;
+      box-shadow: 0 25px 70px rgba(255, 79, 135, 0.4);
+      max-width: 450px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      animation: confirmPop 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes confirmPop {
+      0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .confirm-header {
+      padding: 2rem 2rem 1rem;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.1), rgba(255, 143, 90, 0.05));
+      border-radius: 21px 21px 0 0;
+      border-bottom: 2px solid rgba(255, 79, 135, 0.2);
+    }
+
+    .confirm-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      font-family: "Pacifico", cursive;
+      font-size: 1.6rem;
+      color: #bf2f62;
+      margin: 0;
+    }
+
+    .confirm-body {
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .confirm-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: heartBreak 2s ease-in-out infinite;
+    }
+
+    @keyframes heartBreak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.95); }
+    }
+
+    .confirm-message {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0 0 1rem;
+      line-height: 1.4;
+    }
+
+    .confirm-submessage {
+      font-size: 0.95rem;
+      color: #666;
+      margin: 0;
+      line-height: 1.4;
+      opacity: 0.8;
+    }
+
+    .confirm-actions {
+      padding: 1.5rem 2rem 2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.05), rgba(255, 143, 90, 0.02));
+      border-radius: 0 0 21px 21px;
+      border-top: 2px solid rgba(255, 79, 135, 0.2);
+    }
+
+    .confirm-cancel-btn, .confirm-delete-btn {
+      padding: 0.8rem 1.5rem;
+      border: 2px solid;
+      border-radius: 12px;
+      font-family: "Pacifico", cursive;
+      font-size: 1rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .confirm-cancel-btn {
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.1), rgba(255, 143, 90, 0.05));
+      border-color: rgba(255, 79, 135, 0.3);
+      color: #ff4f87;
+    }
+
+    .confirm-cancel-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 79, 135, 0.2), rgba(255, 143, 90, 0.1));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 79, 135, 0.2);
+    }
+
+    .confirm-delete-btn {
+      background: linear-gradient(135deg, rgba(233, 30, 99, 0.1), rgba(244, 67, 54, 0.05));
+      border-color: rgba(233, 30, 99, 0.3);
+      color: #e91e63;
+    }
+
+    .confirm-delete-btn:hover {
+      background: linear-gradient(135deg, rgba(233, 30, 99, 0.2), rgba(244, 67, 54, 0.1));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.2);
+    }
+
+    /* Stickers decorativos de tulipanes */
+    .tulip-sticker {
+      position: fixed;
+      font-size: 2rem;
+      opacity: 0.7;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 2px 4px rgba(255, 79, 135, 0.2));
+    }
+
+    .tulip-top-left {
+      top: 2rem;
+      left: 2rem;
+      transform: rotate(-15deg);
+      animation: tulipFloat 4s ease-in-out infinite;
+    }
+
+    .tulip-top-right {
+      top: 2rem;
+      right: 2rem;
+      transform: rotate(15deg);
+      animation: tulipFloat 4s ease-in-out infinite 0.5s;
+    }
+
+    .tulip-bottom-left {
+      bottom: 2rem;
+      left: 2rem;
+      transform: rotate(-25deg);
+      animation: tulipFloat 4s ease-in-out infinite 1s;
+    }
+
+    .tulip-bottom-right {
+      bottom: 2rem;
+      right: 2rem;
+      transform: rotate(25deg);
+      animation: tulipFloat 4s ease-in-out infinite 1.5s;
+    }
+
+    .tulip-float-1 {
+      top: 20%;
+      left: 10%;
+      font-size: 1.5rem;
+      opacity: 0.5;
+      animation: tulipFloat 6s ease-in-out infinite 2s;
+    }
+
+    .tulip-float-2 {
+      top: 60%;
+      right: 15%;
+      font-size: 1.8rem;
+      opacity: 0.6;
+      animation: tulipFloat 6s ease-in-out infinite 3s;
+    }
+
+    .tulip-float-3 {
+      bottom: 30%;
+      left: 20%;
+      font-size: 1.6rem;
+      opacity: 0.5;
+      animation: tulipFloat 6s ease-in-out infinite 4s;
+    }
+
+    @keyframes tulipFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(var(--rotation, 0deg));
+      }
+      25% {
+        transform: translateY(-8px) rotate(calc(var(--rotation, 0deg) + 5deg));
+      }
+      50% {
+        transform: translateY(-5px) rotate(calc(var(--rotation, 0deg) - 3deg));
+      }
+      75% {
+        transform: translateY(-10px) rotate(calc(var(--rotation, 0deg) + 2deg));
+      }
+    }
+
+    .tulip-top-left {
+      --rotation: -15deg;
+    }
+
+    .tulip-top-right {
+      --rotation: 15deg;
+    }
+
+    .tulip-bottom-left {
+      --rotation: -25deg;
+    }
+
+    .tulip-bottom-right {
+      --rotation: 25deg;
+    }
+
+    .tulip-float-1 {
+      --rotation: -10deg;
+    }
+
+    .tulip-float-2 {
+      --rotation: 10deg;
+    }
+
+    .tulip-float-3 {
+      --rotation: -5deg;
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+  <canvas id="confetti"></canvas>
+  
+  <!-- Stickers decorativos de tulipanes -->
+  <div class="tulip-sticker tulip-top-left" aria-hidden="true">🌷</div>
+  <div class="tulip-sticker tulip-top-right" aria-hidden="true">💐</div>
+  <div class="tulip-sticker tulip-bottom-left" aria-hidden="true">🌹</div>
+  <div class="tulip-sticker tulip-bottom-right" aria-hidden="true">🌺</div>
+  <div class="tulip-sticker tulip-float-1" aria-hidden="true">🌷</div>
+  <div class="tulip-sticker tulip-float-2" aria-hidden="true">💐</div>
+  <div class="tulip-sticker tulip-float-3" aria-hidden="true">🌹</div>
+
+    <main class="app" role="main">
+    <!-- Botón volver al inicio -->
+    <button class="back-home-btn" id="backHomeBtn" type="button">
+      <span class="btn-icon">←</span>
+      Volver al inicio
+    </button>
+    
+    <h1 class="title">Caza Corazones de Amor</h1>
+    
+    <div class="game-setup" id="gameSetup">
+      <div class="setup-card">
+        <h3 class="setup-title">
+          <span class="title-icon">💝</span>
+          Elige tu Aventura
+        </h3>
+        <div class="input-group">
+          <label for="playerName" class="player-label">
+            <span class="label-icon">💕</span>
+            Jugador 1:
+          </label>
+          <input type="text" id="playerName" placeholder="Escribe tu nombre" maxlength="20">
+        </div>
+        <div class="input-group" id="player2Group" style="display: none;">
+          <label for="player2Name" class="player-label">
+            <span class="label-icon">💖</span>
+            Jugador 2:
+          </label>
+          <input type="text" id="player2Name" placeholder="Escribe nombre del segundo jugador" maxlength="20">
+        </div>
+        <div class="mode-selection">
+          <label class="mode-label">
+            Modo de juego:
+          </label>
+          <div class="mode-buttons">
+            <button class="mode-btn active" data-mode="single">
+              <span class="btn-text">1 Jugador</span>
+            </button>
+            <button class="mode-btn" data-mode="multi">
+              <span class="btn-text">2 Jugadores</span>
+            </button>
+          </div>
+        </div>
+        <button class="control start-setup-btn" id="startSetupBtn" type="button">Comenzar</button>
+      </div>
+    </div>
+
+    <div class="game-content" id="gameContent" style="display: none;">
+      <p class="subtitle">
+        Hola mi amor. Tienes <strong>35 segundos</strong> para atrapar corazones. Si llegas a la meta,
+        se desbloquea una sorpresa especial para ti.
+      </p>
+
+      <section class="hud" aria-label="Marcadores del juego">
+        <div class="pill">Puntos: <strong id="score">0</strong></div>
+        <div class="pill">Meta: <strong id="goal">18</strong></div>
+        <div class="pill">Tiempo: <strong id="time">35</strong>s</div>
+        <div class="pill player-info" id="playerInfo" style="display: none;">Jugador: <strong id="currentPlayer">-</strong></div>
+      </section>
+
+      <section class="board" id="board" aria-label="Tablero del juego">
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <h2>¿Lista para jugar?</h2>
+            <p>
+              Atrapá todos los corazones que puedas. Cada pocos puntos aparecerá un mini mensajito de amor.
+            </p>
+            <p class="small">Tip: en celular toca rápido con ambos pulgares.</p>
+          </div>
+        </div>
+      </section>
+
+      <p class="message" id="message" aria-live="polite">Cada corazón que tocas me enamora más.</p>
+
+      <div class="controls">
+        <button class="control start-btn" id="startBtn" type="button">Empezar</button>
+        <button class="control next-turn-btn" id="nextTurnBtn" type="button" style="display: none;">Turno Siguiente</button>
+        <button class="control restart-btn" id="restartBtn" type="button">Jugar otra vez</button>
+      </div>
+    </div>
+
+    <div class="ranking-section" id="rankingSection" style="display: none;">
+      <h3>🏆 Mejores Puntajes</h3>
+      <div class="ranking-list" id="rankingList"></div>
+      <button class="history-btn" id="historyBtn" type="button">
+        <span class="btn-icon">📋</span>
+        Ver Historial Completo
+      </button>
+    </div>
+
+    <div class="history-modal" id="historyModal" style="display: none;">
+      <div class="history-overlay" id="historyOverlay"></div>
+      <div class="history-content">
+        <div class="history-header">
+          <h3 class="history-title">
+            <span class="title-icon">📜</span>
+            Historial de Campeones
+          </h3>
+          <button class="close-history-btn" id="closeHistoryBtn" type="button">✕</button>
+        </div>
+        <div class="history-table-container">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Nombre</th>
+                <th>Puntos</th>
+                <th>Fecha</th>
+                <th>Modo</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+            </tbody>
+          </table>
+          <div class="history-empty" id="historyEmpty" style="display: none;">
+            <p>📝 No hay partidas jugadas aún</p>
+            <p class="small">¡Sé el primero en dejar tu marca!</p>
+          </div>
+        </div>
+        <div class="history-actions">
+          <button class="clear-history-btn" id="clearHistoryBtn" type="button">
+            <span class="btn-icon">🗑️</span>
+            Limpiar Historial
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de confirmación para limpiar historial -->
+    <div class="confirm-modal" id="confirmModal" style="display: none;">
+      <div class="confirm-overlay" id="confirmOverlay"></div>
+      <div class="confirm-content">
+        <div class="confirm-header">
+          <h3 class="confirm-title">
+            <span class="title-icon">💕</span>
+            ¿Borrar Recuerdos?
+          </h3>
+        </div>
+        <div class="confirm-body">
+          <div class="confirm-icon">💔</div>
+          <p class="confirm-message">
+            ¿Estás segura de que quieres eliminar todo el historial de partidas?
+          </p>
+          <p class="confirm-submessage">
+            Se perderán todos los recuerdos de tus victorias y momentos especiales. Esta acción no se puede deshacer.
+          </p>
+        </div>
+        <div class="confirm-actions">
+          <button class="confirm-cancel-btn" id="confirmCancelBtn" type="button">
+            <span class="btn-icon">💝</span>
+            Guardar Recuerdos
+          </button>
+          <button class="confirm-delete-btn" id="confirmDeleteBtn" type="button">
+            <span class="btn-icon">🗑️</span>
+            Borrar Todo
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Elementos del DOM
+    const board = document.getElementById("board");
+    const scoreEl = document.getElementById("score");
+    const goalEl = document.getElementById("goal");
+    const timeEl = document.getElementById("time");
+    const overlay = document.getElementById("overlay");
+    const messageEl = document.getElementById("message");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const nextTurnBtn = document.getElementById("nextTurnBtn");
+    const floatingBg = document.getElementById("floatingBg");
+    const gameSetup = document.getElementById("gameSetup");
+    const gameContent = document.getElementById("gameContent");
+    const playerNameInput = document.getElementById("playerName");
+    const player2NameInput = document.getElementById("player2Name");
+    const player2Group = document.getElementById("player2Group");
+    const startSetupBtn = document.getElementById("startSetupBtn");
+    const playerInfo = document.getElementById("playerInfo");
+    const currentPlayerEl = document.getElementById("currentPlayer");
+    const rankingSection = document.getElementById("rankingSection");
+    const rankingList = document.getElementById("rankingList");
+    const historyBtn = document.getElementById("historyBtn");
+    const historyModal = document.getElementById("historyModal");
+    const historyOverlay = document.getElementById("historyOverlay");
+    const historyTableBody = document.getElementById("historyTableBody");
+    const historyEmpty = document.getElementById("historyEmpty");
+    const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmOverlay = document.getElementById("confirmOverlay");
+    const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const backHomeBtn = document.getElementById("backHomeBtn");
+
+    // Constantes del juego
+    const DURATION = 35;
+    const GOAL = 18;
+    const MESSAGES = [
+      "Eres mi lugar favorito en el mundo.",
+      "Si tú sonríes, mi día ya valió la pena.",
+      "Gracias por existir y elegirme cada día.",
+      "Contigo todo se siente más bonito.",
+      "Mi premio real no es ganar: eres tú.",
+      "Cada latido de mi corazón dice tu nombre.",
+      "Eres la razón por la que creo en el amor.",
+      "Tu sonrisa ilumina mi universo entero."
+    ];
+
+    // Estado del juego
+    let gameMode = 'single'; // 'single' o 'multi'
+    let playerName = '';
+    let player2Name = '';
+    let currentPlayerTurn = 1;
+    let player1Score = 0;
+    let player2Score = 0;
+    let score = 0;
+    let timeLeft = DURATION;
+    let timerId = null;
+    let spawnId = null;
+    let playing = false;
+    let rankings = []; // Temporal - se reinicia cada sesión
+    let historyData = []; // Histórico persistente
+
+    // Efectos de sonido
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playPopSound() {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.1);
+    }
+
+    function playVictorySound() {
+      const notes = [523, 659, 784, 1047]; // C, E, G, C (octava más alta)
+      notes.forEach((freq, index) => {
+        setTimeout(() => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+          oscillator.type = 'sine';
+          
+          gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+          
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.5);
+        }, index * 150);
+      });
+    }
+
+    function playBackgroundMusic() {
+      const notes = [261, 293, 329, 349, 392, 349, 329, 293]; // Melodia simple
+      let noteIndex = 0;
+      
+      function playNote() {
+        if (!playing) return;
+        
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(notes[noteIndex], audioContext.currentTime);
+        oscillator.type = 'triangle';
+        
+        gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+        
+        noteIndex = (noteIndex + 1) % notes.length;
+        setTimeout(playNote, 400);
+      }
+      
+      playNote();
+    }
+
+    // Sistema de ranking (temporal - se reinicia cada sesión)
+    function loadRankings() {
+      // Reiniciar rankings en cada nueva sesión
+      rankings = [];
+    }
+
+    function saveRanking(name, score) {
+      rankings.push({ name, score, date: new Date().toISOString() });
+      rankings.sort((a, b) => b.score - a.score);
+      rankings = rankings.slice(0, 10); // Top 10
+      // No guardar en localStorage - solo temporal para esta sesión
+      displayRankings();
+    }
+
+    // Sistema de historial (persistente)
+    function loadHistory() {
+      const saved = localStorage.getItem('heartGameHistory');
+      if (saved) {
+        historyData = JSON.parse(saved);
+      }
+    }
+
+    function saveToHistory(name, score, mode) {
+      const entry = {
+        name,
+        score,
+        mode,
+        date: new Date().toISOString(),
+        timestamp: Date.now()
+      };
+      
+      historyData.push(entry);
+      historyData.sort((a, b) => b.score - a.score);
+      historyData = historyData.slice(0, 100); // Top 100 históricos
+      
+      localStorage.setItem('heartGameHistory', JSON.stringify(historyData));
+    }
+
+    function displayHistory() {
+      if (historyData.length === 0) {
+        historyTableBody.style.display = 'none';
+        historyEmpty.style.display = 'block';
+        return;
+      }
+      
+      historyTableBody.style.display = 'table-row-group';
+      historyEmpty.style.display = 'none';
+      
+      historyTableBody.innerHTML = historyData.map((entry, index) => {
+        const date = new Date(entry.date);
+        const formattedDate = date.toLocaleDateString('es-ES', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        
+        const modeText = entry.mode === 'single' ? '1 Jugador' : '2 Jugadores';
+        
+        return `
+          <tr>
+            <td><strong>#${index + 1}</strong></td>
+            <td>${entry.name}</td>
+            <td><strong>${entry.score}</strong></td>
+            <td>${formattedDate}</td>
+            <td>${modeText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function clearHistory() {
+      // Mostrar modal de confirmación en lugar del alert feo
+      confirmModal.style.display = 'flex';
+    }
+
+    function confirmClearHistory() {
+      historyData = [];
+      localStorage.removeItem('heartGameHistory');
+      displayHistory();
+      hideConfirmModal();
+    }
+
+    function showConfirmModal() {
+      confirmModal.style.display = 'flex';
+    }
+
+    function hideConfirmModal() {
+      confirmModal.style.display = 'none';
+    }
+
+    function showHistoryModal() {
+      historyModal.style.display = 'flex';
+      displayHistory();
+    }
+
+    function hideHistoryModal() {
+      historyModal.style.display = 'none';
+    }
+
+    function displayRankings() {
+      if (rankings.length === 0) {
+        rankingList.innerHTML = '<p style="text-align: center; opacity: 0.7;">No hay puntajes guardados aún</p>';
+        return;
+      }
+
+      rankingList.innerHTML = rankings.map((item, index) => `
+        <div class="ranking-item">
+          <span class="ranking-position">#${index + 1}</span>
+          <span class="ranking-name">${item.name}</span>
+          <span class="ranking-score">${item.score} pts</span>
+        </div>
+      `).join('');
+    }
+
+    // Configuración del juego
+    function setupGame() {
+      playerName = playerNameInput.value.trim() || 'Jugador 1';
+      gameMode = document.querySelector('.mode-btn.active').dataset.mode;
+      
+      if (gameMode === 'multi') {
+        player2Name = player2NameInput.value.trim() || 'Jugador 2';
+        playerInfo.style.display = 'block';
+        currentPlayerEl.textContent = playerName;
+      } else {
+        playerInfo.style.display = 'none';
+      }
+      
+      gameSetup.style.display = 'none';
+      gameContent.style.display = 'block';
+      rankingSection.style.display = 'block';
+      
+      // Mostrar botón volver al inicio
+      backHomeBtn.classList.add('visible');
+      
+      goalEl.textContent = GOAL;
+      displayRankings();
+      
+      // Inicializar overlay
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="overlay-card">
+          <h2>¿Lista${gameMode === 'multi' ? 's' : ''} para jugar?</h2>
+          <p>
+            ${gameMode === 'multi' 
+              ? `${playerName} vs ${player2Name}. Turnos de 35 segundos cada uno.`
+              : 'Atrapá todos los corazones que puedas. Cada pocos puntos aparecerá un mini mensajito de amor.'}
+          </p>
+          <p class="small">Tip: en celular toca rápido con ambos pulgares.</p>
+        </div>
+      `;
+    }
+
+    function spawnBackgroundBubbles() {
+      const icons = ["❤", "✦", "❀", "💕", "🌹", "💖"];
+      for (let i = 0; i < 20; i += 1) {
+        const item = document.createElement("span");
+        item.className = "bubble";
+        item.textContent = icons[Math.floor(Math.random() * icons.length)];
+        item.style.left = `${Math.random() * 100}%`;
+        item.style.animationDuration = `${11 + Math.random() * 14}s`;
+        item.style.animationDelay = `${-Math.random() * 18}s`;
+        item.style.fontSize = `${randomInRange(1, 2)}rem`;
+        floatingBg.appendChild(item);
+      }
+    }
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function clearHearts() {
+      board.querySelectorAll(".heart").forEach((heart) => heart.remove());
+    }
+
+    function showMessage(text) {
+      messageEl.textContent = text;
+      messageEl.classList.add("show");
+      setTimeout(() => messageEl.classList.remove("show"), 1400);
+    }
+
+    function popHeart() {
+      if (!playing) return;
+
+      const heart = document.createElement("button");
+      heart.className = "heart";
+      heart.type = "button";
+      heart.setAttribute("aria-label", "Corazón");
+      heart.textContent = ["💖", "💕", "💗", "💓", "💝"][Math.floor(Math.random() * 5)];
+
+      const x = randomInRange(8, 92);
+      const y = randomInRange(14, 86);
+      heart.style.left = `${x}%`;
+      heart.style.top = `${y}%`;
+      heart.style.fontSize = `${randomInRange(1.6, 2.6)}rem`;
+
+      board.appendChild(heart);
+
+      requestAnimationFrame(() => heart.classList.add("show"));
+
+      const removeHeart = () => {
+        if (!heart.isConnected) return;
+        heart.classList.add("vanish");
+        setTimeout(() => heart.remove(), 260);
+      };
+
+      const vanishMs = randomInRange(1800, 2800);
+      const vanishTimer = setTimeout(removeHeart, vanishMs);
+
+      heart.addEventListener("click", () => {
+        clearTimeout(vanishTimer);
+        removeHeart();
+        score += 1;
+        scoreEl.textContent = score;
+        
+        // Reproducir sonido pop
+        playPopSound();
+
+        if (score % 3 === 0 && score > 0) {
+          const msg = MESSAGES[Math.floor((score / 3 - 1) % MESSAGES.length)];
+          showMessage(msg);
+        }
+      });
+    }
+
+    function createCinematicVictory(winnerName, message, signature) {
+      // Agregar clase cinematográfica al overlay
+      overlay.classList.add('cinematic');
+      overlay.classList.remove('hidden'); // ¡ESTA FALTABA!
+      
+      // Crear confeti fino
+      const fineConfetti = document.createElement('div');
+      fineConfetti.className = 'fine-confetti';
+      
+      const colors = ['#ff4f87', '#ffbe4d', '#ff6fb7', '#44b4a4', '#ffffff', '#ff8f5a', '#e91e63'];
+      
+      for (let i = 0; i < 50; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.animationDuration = (3 + Math.random() * 4) + 's';
+        piece.style.animationDelay = Math.random() * 2 + 's';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        fineConfetti.appendChild(piece);
+      }
+      
+      overlay.innerHTML = `
+        <div class="overlay-card victory-card">
+          ${fineConfetti.outerHTML}
+          <h2 class="victory-title">¡Felicidades ${winnerName}!</h2>
+          <div class="victory-message">${message}</div>
+          <div class="victory-signature">${signature}</div>
+        </div>
+      `;
+      
+      // Efecto de entrada escalonado
+      setTimeout(() => {
+        const card = overlay.querySelector('.overlay-card');
+        if (card) {
+          card.style.transform = 'scale(1) translateY(0px)';
+          card.style.opacity = '1';
+        }
+      }, 100);
+    }
+
+    function endGame() {
+      playing = false;
+      clearInterval(timerId);
+      clearInterval(spawnId);
+      clearHearts();
+
+      const won = score >= GOAL;
+      
+      if (gameMode === 'single') {
+        // Modo un jugador
+        if (won) {
+          playVictorySound();
+          launchConfetti(8000);
+          saveRanking(playerName, score);
+          // No guardar en historial en modo 1 jugador
+          
+          // Final cinematográfico solo para 1 jugador
+          createCinematicVictory(
+            playerName,
+            `Has alcanzado la meta de ${GOAL} corazones con una puntuación perfecta de ${score} puntos. Tu dedicación y amor han hecho posible esta victoria.`,
+            "Has ganadoo mi amorcitooo, asi como ganaste en este jueguito creado para ti, asi ganaste mi corazoncitoo, te amoo muxito muxitooo 💕"
+          );
+        } else {
+          overlay.classList.remove("hidden");
+          overlay.classList.remove('cinematic');
+          overlay.innerHTML = `
+            <div class="overlay-card">
+              <h2>Casi, mi amor</h2>
+              <p>
+                Hiciste ${score} puntos. Inténtalo otra vez, yo sé que puedes.
+              </p>
+              <p class="small">Resultado final: ${score} / ${GOAL}</p>
+            </div>
+          `;
+        }
+        
+        startBtn.style.display = "none";
+        restartBtn.style.display = "inline-block";
+        nextTurnBtn.style.display = "none";
+      } else {
+        // Modo multijugador
+        if (currentPlayerTurn === 1) {
+          player1Score = score;
+          // Guardar ranking del primer jugador inmediatamente
+          saveRanking(playerName, player1Score);
+          // Guardar en historial solo en modo multijugador
+          saveToHistory(playerName, player1Score, 'multi');
+          
+          // Mostrar botón de cambio de turno
+          startBtn.style.display = "none";
+          restartBtn.style.display = "none";
+          nextTurnBtn.style.display = "inline-block";
+          
+          overlay.classList.remove("hidden");
+          overlay.classList.remove('cinematic');
+          overlay.innerHTML = `
+            <div class="overlay-card">
+              <h2>¡Turno de ${playerName} completado!</h2>
+              <p class="success">${playerName} hizo ${player1Score} puntos</p>
+              <p>Haz clic en "Turno Siguiente" para que ${player2Name} juegue</p>
+              <p class="small">Meta: ${GOAL} puntos</p>
+            </div>
+          `;
+        } else {
+          player2Score = score;
+          // Guardar ranking del segundo jugador
+          saveRanking(player2Name, player2Score);
+          // Guardar en historial solo en modo multijugador
+          saveToHistory(player2Name, player2Score, 'multi');
+          
+          const winner = player1Score > player2Score ? playerName : 
+                        player2Score > player1Score ? player2Name : 'Empate';
+          
+          if (player1Score >= GOAL || player2Score >= GOAL) {
+            playVictorySound();
+            launchConfetti(8000);
+            
+            // Final cinematográfico para multijugador
+            if (winner !== 'Empate') {
+              createCinematicVictory(
+                winner,
+                `Una batalla épica de corazones. ${playerName}: ${player1Score} puntos vs ${player2Name}: ${player2Score} puntos. ${winner} ha demostrado ser el maestro de los corazones.`,
+                "Ambos son ganadores en mi corazón. Gracias por jugar con tanto amor."
+              );
+            } else {
+              overlay.classList.remove("hidden");
+              overlay.classList.remove('cinematic');
+              overlay.innerHTML = `
+                <div class="overlay-card">
+                  <h2>¡Empate Perfecto!</h2>
+                  <p class="success">
+                    ${playerName}: ${player1Score} puntos<br>
+                    ${player2Name}: ${player2Score} puntos
+                  </p>
+                  <p>Ambos tienen el mismo talento para atrapar corazones. ¡Un empate digno de champions!</p>
+                  <p class="small">Meta: ${GOAL} puntos</p>
+                </div>
+              `;
+            }
+          } else {
+            overlay.classList.remove("hidden");
+            overlay.classList.remove('cinematic');
+            overlay.innerHTML = `
+              <div class="overlay-card">
+                <h2>${winner === 'Empate' ? '¡Empate!' : `¡Ganó ${winner}!`}</h2>
+                <p class="success">
+                  ${playerName}: ${player1Score} puntos<br>
+                  ${player2Name}: ${player2Score} puntos
+                </p>
+                <p class="small">Meta: ${GOAL} puntos</p>
+              </div>
+            `;
+          }
+          
+          startBtn.style.display = "none";
+          restartBtn.style.display = "inline-block";
+          nextTurnBtn.style.display = "none";
+        }
+      }
+    }
+
+    function startNextTurn() {
+      currentPlayerTurn = 2;
+      currentPlayerEl.textContent = player2Name;
+      
+      // Ocultar overlay y mostrar botones correctos
+      overlay.classList.add("hidden");
+      startBtn.style.display = "inline-block";
+      nextTurnBtn.style.display = "none";
+      
+      // Resetear para el segundo jugador
+      score = 0;
+      timeLeft = DURATION;
+      scoreEl.textContent = "0";
+      timeEl.textContent = String(timeLeft);
+      messageEl.textContent = `¡Tu turno ${player2Name}! Atrapa todos los corazones que puedas.`;
+      messageEl.classList.remove("show");
+      
+      clearHearts();
+    }
+
+    function startGame() {
+      score = 0;
+      timeLeft = DURATION;
+      playing = true;
+      scoreEl.textContent = "0";
+      timeEl.textContent = String(timeLeft);
+      messageEl.textContent = currentPlayerTurn === 1 
+        ? "Atrapa todos los corazones que puedas."
+        : `¡Tu turno ${player2Name}! Atrapa todos los corazones que puedas.`;
+      messageEl.classList.remove("show");
+      overlay.classList.add("hidden");
+      startBtn.style.display = "none";
+      restartBtn.style.display = "none";
+      nextTurnBtn.style.display = "none";
+
+      clearInterval(timerId);
+      clearInterval(spawnId);
+      clearHearts();
+      
+      // Iniciar música de fondo
+      if (gameMode === 'single') {
+        playBackgroundMusic();
+      }
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        timeEl.textContent = String(timeLeft);
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+
+      spawnId = setInterval(() => {
+        const amount = Math.random() < 0.86 ? 1 : 2;
+        for (let i = 0; i < amount; i += 1) {
+          popHeart();
+        }
+      }, 520);
+    }
+
+    const confettiCanvas = document.getElementById("confetti");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnim = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti(durationMs) {
+      resizeCanvas();
+      confettiPieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -Math.random() * confettiCanvas.height,
+        w: randomInRange(4, 10),
+        h: randomInRange(6, 14),
+        vy: randomInRange(1.5, 4.4),
+        vx: randomInRange(-1.6, 1.6),
+        color: ["#ff4f87", "#ffbe4d", "#ff6fb7", "#44b4a4", "#ffffff", "#ff8f5a", "#e91e63"][Math.floor(Math.random() * 7)],
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: randomInRange(-0.1, 0.1),
+        opacity: 1,
+        fadeStartTime: null
+      }));
+
+      const started = performance.now();
+      cancelAnimationFrame(confettiAnim);
+
+      function frame(now) {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        const elapsed = now - started;
+        const fadeStartMs = durationMs - 1500; // Empezar a desvanecer 1.5s antes de terminar
+        
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotationSpeed;
+          
+          // Calcular opacidad para desvanecimiento gradual
+          if (elapsed > fadeStartMs) {
+            const fadeProgress = (elapsed - fadeStartMs) / 1500; // 1.5s para desvanecer
+            p.opacity = Math.max(0, 1 - fadeProgress);
+          }
+          
+          if (p.y > confettiCanvas.height + 16) p.y = -20;
+          if (p.x > confettiCanvas.width + 16) p.x = -16;
+          if (p.x < -20) p.x = confettiCanvas.width + 16;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x + p.w/2, p.y + p.h/2);
+          confettiCtx.rotate(p.rotation);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.globalAlpha = p.opacity;
+          confettiCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (elapsed < durationMs + 1500) { // Extender 1.5s para el desvanecimiento
+          confettiAnim = requestAnimationFrame(frame);
+        } else {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      confettiAnim = requestAnimationFrame(frame);
+    }
+
+    startBtn.addEventListener("click", startGame);
+    nextTurnBtn.addEventListener("click", startNextTurn);
+    restartBtn.addEventListener("click", () => {
+      if (gameMode === 'multi' && currentPlayerTurn === 2) {
+        // Reiniciar completamente el juego multijugador
+        currentPlayerTurn = 1;
+        player1Score = 0;
+        player2Score = 0;
+        currentPlayerEl.textContent = playerName;
+      }
+      startGame();
+    });
+    
+    // Event listeners para la configuración
+    startSetupBtn.addEventListener("click", setupGame);
+    
+    // Event listeners para el historial
+    historyBtn.addEventListener("click", showHistoryModal);
+    closeHistoryBtn.addEventListener("click", hideHistoryModal);
+    historyOverlay.addEventListener("click", hideHistoryModal);
+    clearHistoryBtn.addEventListener("click", showConfirmModal);
+    
+    // Event listeners para el modal de confirmación
+    confirmCancelBtn.addEventListener("click", hideConfirmModal);
+    confirmDeleteBtn.addEventListener("click", confirmClearHistory);
+    confirmOverlay.addEventListener("click", hideConfirmModal);
+    
+    // Event listener para volver al inicio
+    backHomeBtn.addEventListener("click", () => {
+      // Resetear todo al estado inicial
+      gameSetup.style.display = 'block';
+      gameContent.style.display = 'none';
+      rankingSection.style.display = 'none';
+      overlay.classList.add('hidden');
+      overlay.classList.remove('cinematic');
+      
+      // Ocultar botón volver al inicio
+      backHomeBtn.classList.remove('visible');
+      
+      // Resetear variables del juego
+      gameMode = 'single';
+      playerName = '';
+      player2Name = '';
+      currentPlayerTurn = 1;
+      player1Score = 0;
+      player2Score = 0;
+      score = 0;
+      timeLeft = DURATION;
+      playing = false;
+      
+      // Resetear UI
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      document.querySelector('.mode-btn[data-mode="single"]').classList.add('active');
+      player2Group.style.display = 'none';
+      playerNameInput.value = '';
+      player2NameInput.value = '';
+      
+      // Detener cualquier juego en curso
+      if (timerId) clearInterval(timerId);
+      if (spawnId) clearInterval(spawnId);
+      clearHearts();
+    });
+    
+    // Modo de juego selection
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Mostrar/ocultar campo del segundo jugador
+        if (mode === 'multi') {
+          player2Group.style.display = 'block';
+        } else {
+          player2Group.style.display = 'none';
+        }
+      });
+    });
+    
+    window.addEventListener("resize", resizeCanvas);
+
+    // Inicialización
+    spawnBackgroundBubbles();
+    resizeCanvas();
+    loadRankings();
+    loadHistory();
+  </script>
+</body>
+</html>
